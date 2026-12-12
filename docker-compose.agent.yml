@@ -1,0 +1,32 @@
+services:
+  mcp-server:
+    build:
+      context: .
+      dockerfile: mcp.Dockerfile
+    container_name: rwa-mcp-server
+    environment:
+      LOAN_SERVICE_URL: http://host.docker.internal:8081
+      CREDIT_RISK_SERVICE_URL: http://host.docker.internal:8082
+      RWA_SERVICE_URL: http://host.docker.internal:8083
+      COLLATERAL_SERVICE_URL: http://host.docker.internal:8084
+      CUSTOMER_SERVICE_URL: http://host.docker.internal:8085
+      CAPITAL_POLICY_SERVICE_URL: http://host.docker.internal:8086
+      REQUEST_TIMEOUT_SECONDS: 20
+    ports:
+      - "8091:8091"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  rwa-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rwa-agent-service
+    env_file:
+      - .env
+    environment:
+      MCP_SERVER_URL: http://mcp-server:8091/mcp
+    ports:
+      - "8090:8090"
+    depends_on:
+      - mcp-server
